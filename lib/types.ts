@@ -1,0 +1,3 @@
+export type OutputDestination = { type: "dashboard" } | { type: "webhook"; url?: string } | { type: "email_resend"; to?: string; from?: string; subject?: string };
+export type AutomationTask = { id:string; user_id:string; name:string; prompt:string; schedule_cron:string; timezone:string; tools_allowed:string[] | null; output_destination:OutputDestination | null; approval_required:boolean; enabled:boolean; last_run_at:string | null; next_run_at:string | null; created_at:string; updated_at:string; };
+export type TaskRun = { id:string; task_id:string; user_id:string; status:"pending"|"running"|"waiting_approval"|"succeeded"|"failed"; logs:unknown; output:string | null; error:string | null; started_at:string | null; finished_at:string | null; created_at:string; };

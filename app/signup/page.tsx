@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { signup } from "@/app/actions";
+export default function SignupPage() { return <div className="mx-auto max-w-md card"><h1 className="text-2xl font-bold">Create account</h1><p className="muted mt-2">Supabase handles authentication and user identity.</p><form action={signup} className="mt-6 grid gap-4"><div className="grid gap-2"><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div><div className="grid gap-2"><label htmlFor="password">Password</label><input id="password" name="password" type="password" minLength={8} required /></div><button type="submit">Create account</button></form><p className="muted mt-4">Already have an account? <Link href="/login">Log in</Link></p></div>; }

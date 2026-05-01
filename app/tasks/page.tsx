@@ -1,0 +1,9 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { toggleTask } from "@/app/actions";
+export default async function TasksPage() {
+  const supabase = await createClient(); const { data: { user } } = await supabase.auth.getUser(); if (!user) redirect("/login");
+  const { data: tasks, error } = await supabase.from("automation_tasks").select("*").order("created_at", { ascending:false }); if (error) throw new Error(error.message);
+  return <div className="grid gap-6"><div className="flex items-center justify-between"><div><h1 className="text-3xl font-bold">Tasks</h1><p className="muted mt-1">Scheduled automation tasks owned by your account.</p></div><Link href="/tasks/new" className="button no-underline">New task</Link></div><div className="grid gap-4">{tasks?.length ? tasks.map((task)=><div key={task.id} className="card"><div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between"><div><Link href={`/tasks/${task.id}`} className="text-lg font-semibold">{task.name}</Link><p className="muted mt-1">{task.schedule_cron} · {task.timezone} · next: {task.next_run_at ? new Date(task.next_run_at).toLocaleString() : "not scheduled"}</p><p className="muted mt-1">Tools: {(task.tools_allowed || []).join(", ") || "none"} · Approval: {task.approval_required ? "required" : "not required"}</p></div><form action={toggleTask}><input type="hidden" name="id" value={task.id} /><input type="hidden" name="enabled" value={String(!task.enabled)} /><button type="submit" className={task.enabled ? "button-secondary" : "button"}>{task.enabled ? "Disable" : "Enable"}</button></form></div></div>) : <div className="card text-center"><h2 className="font-semibold">No tasks yet.</h2><p className="muted mt-1">Create your first scheduled AI automation.</p><Link href="/tasks/new" className="button mt-4 no-underline">Create task</Link></div>}</div></div>;
+}
